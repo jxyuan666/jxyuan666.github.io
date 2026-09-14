@@ -68,13 +68,8 @@ node tools/selftest.js                       # 渲染器自检
 ```text
 .
 ├─ notes/                    ← 你只需要关心这个目录
-│  ├─ index.md               首页简介
-│  ├─ 00-入门指南/
-│  ├─ 10-论文阅读/
-│  ├─ 20-算法笔记/
-│  ├─ 30-代码片段/
-│  ├─ 40-实验记录/
-│  └─ 90-日常杂记/
+│  └─ 计算机随记/
+│     └─ 接口转发与代理原理.md
 ├─ site/                     网站外壳（HTML / CSS / JS，零外部依赖）
 │  ├─ index.html
 │  └─ assets/{app.js, style.css, markdown.js, highlight.js}
