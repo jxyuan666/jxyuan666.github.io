@@ -1,0 +1,22 @@
+# 构建产物（由 GitHub Actions 重新生成，不需要提交）
+dist/
+
+# 本地预览与调试产生的临时文件
+.chrome-profile/
+shots/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+~$*
