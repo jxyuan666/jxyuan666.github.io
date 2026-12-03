@@ -432,5 +432,16 @@ public sealed class MainForm : Form
         SetStatus("已清除本机保存的 Token。");
     }
 
-    private void OpenContentManager()\n    {\n        if (!_connected || string.IsNullOrWhiteSpace(_tokenBox.Text))\n        {\n            MessageBox.Show(this, "请先连接 GitHub，再管理网站内容。", "尚未连接", MessageBoxButtons.OK, MessageBoxIcon.Information);\n            return;\n        }\n        using var manager = new ContentManagerForm(_tokenBox.Text.Trim());\n        manager.ShowDialog(this);\n    }\n\n    private void SetStatus(string message) => _statusLabel.Text = message;
+    private void OpenContentManager()
+    {
+        if (!_connected || string.IsNullOrWhiteSpace(_tokenBox.Text))
+        {
+            MessageBox.Show(this, "请先连接 GitHub，再管理网站内容。", "尚未连接", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        using var manager = new ContentManagerForm(_tokenBox.Text.Trim());
+        manager.ShowDialog(this);
+    }
+
+    private void SetStatus(string message) => _statusLabel.Text = message;
 }
