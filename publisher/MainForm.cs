@@ -103,11 +103,11 @@ public sealed class MainForm : Form
             Padding = new Padding(0, 5, 0, 0)
         };
         var adaptButton = new Button { Text = "适配主题 / 生成预览", Width = 175, Height = 34 };
-        var publishButton = new Button { Text = "上传并发布", Width = 130, Height = 34, BackColor = Color.FromArgb(32, 32, 30), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        var publishButton = new Button { Text = "上传并发布", Width = 130, Height = 34, BackColor = Color.FromArgb(32, 32, 30), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };\n        var manageButton = new Button { Text = "内容管理", Width = 110, Height = 34 };\n        manageButton.Click += (_, _) => OpenContentManager();
         adaptButton.Click += (_, _) => AdaptCurrentNote();
         publishButton.Click += async (_, _) => await PublishCurrentNoteAsync(publishButton, adaptButton);
         actions.Controls.Add(adaptButton);
-        actions.Controls.Add(publishButton);
+        actions.Controls.Add(publishButton);\n        actions.Controls.Add(manageButton);
         root.Controls.Add(actions, 0, 3);
 
         var previewGroup = new GroupBox { Text = "主题适配预览（生成的 Markdown）", Dock = DockStyle.Fill, Padding = new Padding(10) };
@@ -432,5 +432,5 @@ public sealed class MainForm : Form
         SetStatus("已清除本机保存的 Token。");
     }
 
-    private void SetStatus(string message) => _statusLabel.Text = message;
+    private void OpenContentManager()\n    {\n        if (!_connected || string.IsNullOrWhiteSpace(_tokenBox.Text))\n        {\n            MessageBox.Show(this, "请先连接 GitHub，再管理网站内容。", "尚未连接", MessageBoxButtons.OK, MessageBoxIcon.Information);\n            return;\n        }\n        using var manager = new ContentManagerForm(_tokenBox.Text.Trim());\n        manager.ShowDialog(this);\n    }\n\n    private void SetStatus(string message) => _statusLabel.Text = message;
 }
