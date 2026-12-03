@@ -7,9 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>YuanJinxuanPublisher</AssemblyName>
     <RootNamespace>YuanJinxuanPublisher</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Yuan Jinxuan</Authors>
-    <Description>Local Markdown publisher for Yuan Jinxuan's Hugo knowledge site.</Description>
+    <Description>Local Markdown publisher and content manager for Yuan Jinxuan's Hugo knowledge site.</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
