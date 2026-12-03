@@ -1,0 +1,58 @@
+name: Build Yuan Jinxuan Publisher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "publisher/**"
+      - ".github/workflows/build-publisher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish single-file Windows executable
+        run: >
+          dotnet publish publisher/YuanJinxuanPublisher.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          -o publish
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YuanJinxuanPublisher-win-x64
+          path: publish/YuanJinxuanPublisher.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: publisher-v0.1.0
+          name: Yuan Jinxuan Publisher v0.1.0
+          body_path: publisher/RELEASE_NOTES.md
+          files: publish/YuanJinxuanPublisher.exe
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          prerelease: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,11 +1,11 @@
 baseURL = "https://jxyuan666.github.io/"
 languageCode = "zh-CN"
-title = "我的知识库"
+title = "Yuan Jinxuan"
 theme = "knowledge-minimal"
 
 [params]
   description = "云端笔记 · 随手记录"
-  author = "jxyuan666"
+  author = "Yuan Jinxuan"
   categories = ["VASP", "Python", "Linux", "Physics", "Mathematics"]
 
 [permalinks]
