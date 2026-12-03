@@ -84,8 +84,8 @@ public sealed class ContentManager
 
     private static string SetCategories(string cfg, IEnumerable<string> names)
     {
-        var line = "categories = [" + string.Join(", ", names.Select(JsonSerializer.Serialize)) + "]";
-        var result = Regex.Replace(cfg, @"(?m)^(\s*)categories\s*=\s*\[[^\]\r\n]*\]", m => m.Groups[1].Value + line, 1);
+        var line = "categories = [" + string.Join(", ", names.Select(name => JsonSerializer.Serialize(name))) + "]";
+        var result = new Regex(@"(?m)^(\s*)categories\s*=\s*\[[^\]\r\n]*\]").Replace(cfg, m => m.Groups[1].Value + line, 1);
         if (result == cfg && !Regex.IsMatch(cfg, @"(?m)^\s*categories\s*=")) throw new Exception("无法定位 hugo.toml 的 categories 配置。");
         return result;
     }
@@ -230,9 +230,9 @@ public sealed class ContentManager
 
     private static string SetNoteMetadata(string markdown, string title, string date, string category)
     {
-        var result = Regex.Replace(markdown, @"(?m)^title:.*$", "title: " + JsonSerializer.Serialize(title), 1);
-        if (date.Length > 0) result = Regex.Replace(result, @"(?m)^date:.*$", "date: " + date, 1);
-        result = Regex.Replace(result, @"(?ms)^categories:\s*\r?\n(?:\s+-.*\r?\n?)*", "categories:\n  - " + JsonSerializer.Serialize(category) + "\n", 1);
+        var result = new Regex(@"(?m)^title:.*$").Replace(markdown, "title: " + JsonSerializer.Serialize(title), 1);
+        if (date.Length > 0) result = new Regex(@"(?m)^date:.*$").Replace(result, "date: " + date, 1);
+        result = new Regex(@"(?ms)^categories:\s*\r?\n(?:\s+-.*\r?\n?)*").Replace(result, "categories:\n  - " + JsonSerializer.Serialize(category) + "\n", 1);
         return result;
     }
 
