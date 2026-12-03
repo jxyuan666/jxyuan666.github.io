@@ -1,0 +1,36 @@
+{{ define "main" }}
+  <hr class="rule">
+  <section id="knowledge" aria-labelledby="knowledge-heading">
+    <h1 class="eyebrow" id="knowledge-heading">KNOWLEDGE</h1>
+    {{ $pages := where site.RegularPages "Section" "notes" }}
+    {{ range site.Params.categories }}
+      {{ $category := . }}
+      {{ $categoryPages := slice }}
+      {{ range $pages }}
+        {{ if in .Params.categories $category }}
+          {{ $categoryPages = $categoryPages | append . }}
+        {{ end }}
+      {{ end }}
+      {{ $categoryPages = sort $categoryPages "Date" "desc" }}
+      <section class="category" aria-labelledby="category-{{ $category | urlize }}">
+        <h2 class="category-title" id="category-{{ $category | urlize }}">{{ $category }}</h2>
+        <ul class="article-list">
+          {{ range $categoryPages }}
+            <li>
+              <time class="article-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+              <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            </li>
+          {{ end }}
+        </ul>
+      </section>
+    {{ end }}
+  </section>
+  <hr class="rule">
+  <footer class="site-footer">
+    <p>{{ site.Params.description }}</p>
+    <div class="footer-links">
+      <a href="https://github.com/jxyuan666/jxyuan666.github.io">GitHub</a>
+      <a href="{{ "index.xml" | relURL }}">RSS</a>
+    </div>
+  </footer>
+{{ end }}

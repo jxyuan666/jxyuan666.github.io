@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode | default "zh-CN" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} — {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ .Description | default site.Params.description }}">
+  {{ with resources.Get "css/main.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{ end }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,700&display=swap" rel="stylesheet">
+  <link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}" title="{{ site.Title }}">
+</head>
+<body>
+  <main class="page">
+    <header class="site-header">
+      <a class="site-name" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="{{ "/" | relURL }}">首页</a>
+        <a href="{{ "/#knowledge" | relURL }}">分类</a>
+        <a href="{{ "/archive/" | relURL }}">归档</a>
+        <a href="{{ "/about/" | relURL }}">关于</a>
+      </nav>
+    </header>
+    {{ block "main" . }}{{ end }}
+  </main>
+</body>
+</html>

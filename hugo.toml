@@ -1,0 +1,31 @@
+baseURL = "https://jxyuan666.github.io/"
+languageCode = "zh-CN"
+title = "我的知识库"
+theme = "knowledge-minimal"
+
+[params]
+  description = "云端笔记 · 随手记录"
+  author = "jxyuan666"
+  categories = ["计算机随记", "VASP", "Python", "Linux", "Physics", "Mathematics"]
+
+[permalinks]
+  notes = "/:sections/:slug/"
+
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+
+[outputs]
+  home = ["HTML", "RSS"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML", "RSS"]
+  term = ["HTML", "RSS"]
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+  [markup.highlight]
+    noClasses = false
+    style = "github"
+    lineNos = false

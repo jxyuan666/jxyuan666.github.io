@@ -1,0 +1,78 @@
+:root {
+  --background: #141413;
+  --surface: #191917;
+  --text: #e8e7e3;
+  --muted: #a5a39d;
+  --link: #8ab4f8;
+  --rule: #353532;
+  --content-width: 760px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--background); }
+body {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 15px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+a:focus-visible { outline: 1px solid var(--link); outline-offset: 5px; }
+.page { width: min(var(--content-width), calc(100% - 48px)); margin: 0 auto; padding: 76px 0 54px; }
+.site-header { text-align: center; margin-bottom: 28px; }
+.site-name {
+  display: inline-block; color: var(--text); font-size: 23px; line-height: 1.35;
+  font-weight: 700; letter-spacing: -0.055em; text-decoration: none;
+}
+.site-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 27px; margin-top: 23px; font-size: 13px; }
+.site-nav a { color: var(--muted); text-decoration: none; }
+.site-nav a:hover { color: var(--text); text-decoration: underline; text-decoration-style: wavy; text-underline-offset: 4px; }
+.rule { border: 0; border-top: 1px solid var(--rule); margin: 31px 0 35px; }
+.eyebrow { margin: 0 0 35px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+.category { margin: 0 0 36px; }
+.category-title {
+  margin: 0 0 10px; color: var(--text);
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: 26px; line-height: 1.15; font-weight: 700; font-style: italic;
+}
+.article-list { list-style: none; margin: 0; padding: 0; }
+.article-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; align-items: baseline; margin: 3px 0; line-height: 1.75; }
+.article-date { color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.article-list a { font-size: 14px; min-width: 0; }
+.site-footer { margin-top: 58px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.site-footer p { margin: 0; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 17px; }
+.footer-links a { color: var(--muted); text-decoration: none; }
+.footer-links a:hover { color: var(--link); text-decoration: underline; text-decoration-style: wavy; text-underline-offset: 4px; }
+.article-kicker, .article-meta { color: var(--muted); font-size: 13px; }
+.article-kicker { margin: 0 0 12px; }
+.article-title { margin: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.35; font-weight: 700; letter-spacing: -.04em; }
+.article-meta { margin: 12px 0 0; }
+.article-content { font-size: 15px; line-height: 1.9; overflow-wrap: anywhere; }
+.article-content h2, .article-content h3 { margin-top: 2.1em; line-height: 1.4; }
+.article-content h2 { font-size: 19px; }
+.article-content h3 { font-size: 16px; }
+.article-content p { margin: 1.1em 0; }
+.article-content img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; }
+.article-content pre { overflow-x: auto; padding: 16px; background: var(--surface); border: 1px solid var(--rule); font-size: 13px; line-height: 1.6; }
+.article-content code { font-family: inherit; }
+.article-content :not(pre) > code { color: #d8c9a7; }
+.article-content blockquote { margin: 1.5em 0; padding-left: 18px; border-left: 2px solid var(--rule); color: var(--muted); }
+.article-pager { display: flex; justify-content: space-between; gap: 20px; font-size: 13px; }
+@media (max-width: 600px) {
+  .page { width: calc(100% - 40px); padding-top: 48px; }
+  .site-nav { gap: 8px 18px; }
+  .category-title { font-size: 25px; }
+  .article-list li { grid-template-columns: 96px minmax(0, 1fr); column-gap: 10px; }
+  .article-date { font-size: 11px; }
+  .article-list a { font-size: 13px; }
+  .article-content { font-size: 14px; }
+}

@@ -1,0 +1,4 @@
+name = "Knowledge Minimal"
+license = "MIT"
+description = "A quiet, typography-led personal knowledge blog."
+min_version = "0.120.0"

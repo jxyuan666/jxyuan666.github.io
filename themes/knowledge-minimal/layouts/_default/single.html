@@ -1,0 +1,21 @@
+{{ define "main" }}
+  <hr class="rule">
+  <article class="article">
+    {{ with .Params.categories }}
+      <p class="article-kicker">{{ delimit . " / " }}</p>
+    {{ end }}
+    <h1 class="article-title">{{ .Title }}</h1>
+    <p class="article-meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+    </p>
+    <hr class="rule">
+    <div class="article-content">
+      {{ .Content }}
+    </div>
+    <hr class="rule">
+    <nav class="article-pager" aria-label="文章导航">
+      <span>{{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← 上一篇</a>{{ end }}</span>
+      <span>{{ with .NextInSection }}<a href="{{ .RelPermalink }}">下一篇 →</a>{{ end }}</span>
+    </nav>
+  </article>
+{{ end }}
