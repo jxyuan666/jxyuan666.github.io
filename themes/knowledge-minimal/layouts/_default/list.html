@@ -1,0 +1,12 @@
+{{ define "main" }}
+  <hr class="rule">
+  <h1 class="eyebrow">{{ .Title }}</h1>
+  <ul class="article-list">
+    {{ range .Pages.ByDate.Reverse }}
+      <li>
+        <time class="article-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+      </li>
+    {{ end }}
+  </ul>
+{{ end }}
