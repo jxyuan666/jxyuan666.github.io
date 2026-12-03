@@ -130,6 +130,25 @@ public sealed class ContentManager
         return (cats, notes.OrderBy(x => x.Category).ThenBy(x => x.Title).ToList());
     }
 
+
+    public async Task AddNewNote(ManagedNote note, System.Collections.Generic.List<NoteAsset> assets)
+    {
+        var (cats, notes) = await Load();
+        if (!cats.Any(x => x.Name == note.Category)) throw new Exception("目标分类不存在。");
+        var folder = Folder(note.Category);
+        var slug = Folder(note.Title);
+        var prefix = $"content/notes/{folder}/{slug}";
+        if (notes.Any(x => x.Path.StartsWith(prefix + "/", StringComparison.Ordinal))) throw new Exception("同名文章目录已存在，请修改标题。");
+        var (head, _) = await Head();
+        var changes = new List<object>();
+        changes.Add(Put(prefix + "/index.md", await Blob(Encoding.UTF8.GetBytes(note.Markdown))));
+        foreach (var asset in assets)
+            changes.Add(Put(prefix + "/images/" + asset.Name, await Blob(asset.Bytes)));
+        await Commit("Add note: " + note.Title, changes, head);
+    }
+
+    public void Dispose() => http.Dispose();
+
     public async Task AddCategory(string name)
     {
         name = ValidateName(name);
