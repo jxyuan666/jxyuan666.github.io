@@ -103,11 +103,14 @@ public sealed class MainForm : Form
             Padding = new Padding(0, 5, 0, 0)
         };
         var adaptButton = new Button { Text = "适配主题 / 生成预览", Width = 175, Height = 34 };
-        var publishButton = new Button { Text = "上传并发布", Width = 130, Height = 34, BackColor = Color.FromArgb(32, 32, 30), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };\n        var manageButton = new Button { Text = "内容管理", Width = 110, Height = 34 };\n        manageButton.Click += (_, _) => OpenContentManager();
+        var publishButton = new Button { Text = "上传并发布", Width = 130, Height = 34, BackColor = Color.FromArgb(32, 32, 30), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        var manageButton = new Button { Text = "内容管理", Width = 110, Height = 34 };
+        manageButton.Click += (_, _) => OpenContentManager();
         adaptButton.Click += (_, _) => AdaptCurrentNote();
         publishButton.Click += async (_, _) => await PublishCurrentNoteAsync(publishButton, adaptButton);
         actions.Controls.Add(adaptButton);
-        actions.Controls.Add(publishButton);\n        actions.Controls.Add(manageButton);
+        actions.Controls.Add(publishButton);
+        actions.Controls.Add(manageButton);
         root.Controls.Add(actions, 0, 3);
 
         var previewGroup = new GroupBox { Text = "主题适配预览（生成的 Markdown）", Dock = DockStyle.Fill, Padding = new Padding(10) };
