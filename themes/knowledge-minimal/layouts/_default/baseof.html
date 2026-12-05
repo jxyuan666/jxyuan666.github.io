@@ -9,6 +9,9 @@
   {{ with resources.Get "css/main.css" | minify | fingerprint }}
     <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
   {{ end }}
+  {{ with resources.Get "js/search.js" | minify | fingerprint }}
+    <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{ end }}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,700&display=swap" rel="stylesheet">
@@ -23,6 +26,15 @@
         <a href="{{ "/#knowledge" | relURL }}">分类</a>
         <a href="{{ "/archive/" | relURL }}">归档</a>
         <a href="{{ "/about/" | relURL }}">关于</a>
+        <form class="site-search" action="{{ "/" | relURL }}" method="get" role="search">
+          <input class="site-search-input" type="search" name="q" placeholder="搜索笔记…" aria-label="搜索笔记" autocomplete="off" tabindex="-1">
+          <button class="site-search-button" type="button" aria-label="打开搜索" aria-expanded="false" title="搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.6"></circle>
+              <path d="m16 16 5 5"></path>
+            </svg>
+          </button>
+        </form>
       </nav>
     </header>
     {{ block "main" . }}{{ end }}
