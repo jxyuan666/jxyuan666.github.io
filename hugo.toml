@@ -6,7 +6,7 @@ theme = "knowledge-minimal"
 [params]
   description = "云端笔记 · 随手记录"
   author = "Yuan Jinxuan"
-  categories = ["VASP", "Python", "Linux", "Nutrition", "Mathematics"]
+  categories = ["VASP", "Python", "Linux", "Nutrition", "Machine"]
 
 [permalinks]
   notes = "/:sections/:slug/"
