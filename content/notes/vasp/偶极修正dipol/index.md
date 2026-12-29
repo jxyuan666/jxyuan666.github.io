@@ -20,7 +20,7 @@ draft: false
 
 在INCAR文件里面加入LDIPOL、IDIPOL、DIPOL
 
-其中vasp会根据DIPOL做一下几步：
+其中vasp会根据DIPOL做以下几步：
 
 * DIPOL为中心计算偶极矩
 * 把势能修正面插入距离DIPOL半个晶胞的地方，也就是DIPOL+0.5（fractional）
