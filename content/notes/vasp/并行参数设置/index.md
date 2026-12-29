@@ -1,5 +1,5 @@
 ---
-title: "\u5E76\u884C\u53C2\u6570\u8BBE\u7F6E"
+title: "并行参数"
 date: 2026-12-10
 categories:
   - "VASP"
