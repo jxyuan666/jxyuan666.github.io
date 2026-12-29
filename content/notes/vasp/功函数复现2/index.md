@@ -1,5 +1,5 @@
 ---
-title: "\u529F\u51FD\u6570\u590D\u73B02"
+title: "功函数复现-1214"
 date: 2026-12-14
 categories:
   - "VASP"
