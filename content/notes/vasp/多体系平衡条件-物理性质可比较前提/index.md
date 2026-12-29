@@ -1,5 +1,5 @@
 ---
-title: "\u591A\u4F53\u7CFB\u5E73\u8861\u6761\u4EF6--\u7269\u7406\u6027\u8D28\u53EF\u6BD4\u8F83\u524D\u63D0"
+title: "快速收敛-自洽物理量可比"
 date: 2026-12-10
 categories:
   - "VASP"
