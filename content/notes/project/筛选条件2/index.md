@@ -1,5 +1,5 @@
 ---
-title: "\u7B5B\u9009\u6761\u4EF62"
+title: "实验合作02-分子筛选2"
 date: 2026-12-29
 categories:
   - "Project"
