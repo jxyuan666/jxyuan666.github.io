@@ -1,5 +1,5 @@
 ---
-title: "\u5B9E\u9A8C\u5408\u4F5C-unist"
+title: "实验合作01-分子筛选"
 date: 2026-12-29
 categories:
   - "Machine"
