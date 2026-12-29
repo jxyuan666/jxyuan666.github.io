@@ -2,7 +2,7 @@
 title: "功函数复现-1214"
 date: 2026-12-14
 categories:
-  - "VASP"
+  - "Project"
 tags:
   - "DFT"
 draft: false
