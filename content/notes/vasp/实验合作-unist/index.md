@@ -2,7 +2,7 @@
 title: "实验合作01-分子筛选"
 date: 2026-12-29
 categories:
-  - "Machine"
+  - "Project"
 draft: false
 ---
 
