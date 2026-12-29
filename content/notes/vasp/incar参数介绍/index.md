@@ -1,5 +1,5 @@
 ---
-title: "incar\u53C2\u6570\u4ECB\u7ECD"
+title: "INCAR参数介绍"
 date: 2026-12-03
 categories:
   - "VASP"
