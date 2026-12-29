@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -105,7 +106,7 @@ public sealed class MainForm : Form
         var adaptButton = new Button { Text = "适配主题 / 生成预览", Width = 175, Height = 34 };
         var publishButton = new Button { Text = "上传并发布", Width = 130, Height = 34, BackColor = Color.FromArgb(32, 32, 30), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
         var manageButton = new Button { Text = "内容管理", Width = 110, Height = 34 };
-        manageButton.Click += (_, _) => OpenContentManager();
+        manageButton.Click += async (_, _) => await OpenContentManagerAsync();
         adaptButton.Click += (_, _) => AdaptCurrentNote();
         publishButton.Click += async (_, _) => await PublishCurrentNoteAsync(publishButton, adaptButton);
         actions.Controls.Add(adaptButton);
@@ -191,9 +192,15 @@ public sealed class MainForm : Form
         grid.SetColumnSpan(_titleBox, 3);
 
         grid.Controls.Add(FieldLabel("知识分类"), 0, 2);
-        _categoryBox.Items.AddRange(new object[] { "VASP", "Python", "Linux", "Physics", "Mathematics" });
-        _categoryBox.SelectedIndex = 0;
-        grid.Controls.Add(_categoryBox, 1, 2);
+        _categoryBox.Enabled = false;
+        var categoryRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
+        categoryRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        categoryRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78));
+        categoryRow.Controls.Add(_categoryBox, 0, 0);
+        var refreshCategories = new Button { Text = "刷新分类", Dock = DockStyle.Fill };
+        refreshCategories.Click += async (_, _) => await RefreshCategoriesAsync();
+        categoryRow.Controls.Add(refreshCategories, 1, 0);
+        grid.Controls.Add(categoryRow, 1, 2);
         grid.Controls.Add(FieldLabel("发布日期"), 2, 2);
         _datePicker.Value = DateTime.Today;
         grid.Controls.Add(_datePicker, 3, 2);
@@ -236,16 +243,54 @@ public sealed class MainForm : Form
 
     private void GuessCategory(string filePath)
     {
-        var path = filePath.Replace('\\', '/').ToLowerInvariant();
-        var categories = new[] { "vasp", "python", "linux", "physics", "mathematics" };
-        for (var i = 0; i < categories.Length; i++)
+        var directories = filePath.Replace('\\', '/').Split('/');
+        foreach (var category in _categoryBox.Items.Cast<string>())
         {
-            if (path.Contains("/" + categories[i] + "/", StringComparison.Ordinal))
+            if (directories.Take(directories.Length - 1).Any(part => part.Equals(category, StringComparison.OrdinalIgnoreCase) ||
+                part.Equals(SiteMetadata.Folder(category), StringComparison.OrdinalIgnoreCase)))
             {
-                _categoryBox.SelectedIndex = i;
+                _categoryBox.SelectedItem = category;
                 return;
             }
         }
+    }
+
+    private void ApplyCategories(string[] names)
+    {
+        var previous = _categoryBox.SelectedItem?.ToString();
+        _categoryBox.Items.Clear();
+        _categoryBox.Items.AddRange(names);
+        var selected = names.FirstOrDefault(n => n.Equals(previous, StringComparison.OrdinalIgnoreCase));
+        if (selected != null) _categoryBox.SelectedItem = selected;
+        else if (names.Length > 0 && previous == null) _categoryBox.SelectedIndex = 0;
+        _categoryBox.Enabled = names.Length > 0;
+        _adapted = null;
+        _previewBox.Clear();
+    }
+
+    private async Task RefreshCategoriesAsync()
+    {
+        if (!_connected || _publisher is null)
+        {
+            SetStatus("请先连接 GitHub，再刷新分类。");
+            return;
+        }
+        Enabled = false;
+        try
+        {
+            ApplyCategories(await _publisher.LoadCategoryNamesAsync());
+            SetStatus("已同步 GitHub 网站分类，请确认目标分类后发布。");
+        }
+        catch (Exception ex)
+        {
+            _categoryBox.Items.Clear();
+            _categoryBox.Enabled = false;
+            _adapted = null;
+            _previewBox.Clear();
+            SetStatus("同步分类失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "同步分类失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally { Enabled = true; }
     }
 
     private void AdaptCurrentNote()
@@ -255,10 +300,12 @@ public sealed class MainForm : Form
             if (string.IsNullOrWhiteSpace(_sourceBox.Text))
                 throw new InvalidOperationException("请先选择 Typora 导出的 Markdown 文件。");
 
+            if (_categoryBox.SelectedItem is not string category)
+                throw new InvalidOperationException("请先连接 GitHub 并选择有效的知识分类。");
             _adapted = MarkdownAdapter.Build(
                 _sourceBox.Text,
                 _titleBox.Text,
-                _categoryBox.SelectedItem?.ToString() ?? "",
+                category,
                 _datePicker.Value.Date,
                 _tagsBox.Text);
 
@@ -310,6 +357,7 @@ public sealed class MainForm : Form
         if (confirm != DialogResult.Yes)
             return;
 
+        Enabled = false;
         publishButton.Enabled = false;
         adaptButton.Enabled = false;
         Cursor = Cursors.WaitCursor;
@@ -341,6 +389,7 @@ public sealed class MainForm : Form
         }
         finally
         {
+            Enabled = true;
             publishButton.Enabled = true;
             adaptButton.Enabled = true;
             Cursor = Cursors.Default;
@@ -356,15 +405,24 @@ public sealed class MainForm : Form
             return;
         }
 
+        Enabled = false;
         connectButton.Enabled = false;
         SetStatus("正在验证 GitHub 凭据……");
         try
         {
             var candidate = new GithubPublisher(token);
-            var login = await candidate.ValidateAsync();
+            string login;
+            string[] names;
+            try
+            {
+                login = await candidate.ValidateAsync();
+                names = await candidate.LoadCategoryNamesAsync();
+                SaveToken(token);
+            }
+            catch { candidate.Dispose(); throw; }
             _publisher?.Dispose();
             _publisher = candidate;
-            SaveToken(token);
+            ApplyCategories(names);
             _connected = true;
             _connectionStatus.Text = "已连接：" + login;
             _connectionStatus.ForeColor = Color.DarkGreen;
@@ -373,6 +431,12 @@ public sealed class MainForm : Form
         catch (Exception ex)
         {
             _connected = false;
+            _publisher?.Dispose();
+            _publisher = null;
+            _categoryBox.Items.Clear();
+            _categoryBox.Enabled = false;
+            _adapted = null;
+            _previewBox.Clear();
             _connectionStatus.Text = "连接失败";
             _connectionStatus.ForeColor = Color.DarkRed;
             SetStatus("连接失败：" + ex.Message);
@@ -380,6 +444,7 @@ public sealed class MainForm : Form
         }
         finally
         {
+            Enabled = true;
             connectButton.Enabled = true;
         }
     }
@@ -430,12 +495,16 @@ public sealed class MainForm : Form
         _publisher?.Dispose();
         _publisher = null;
         _connected = false;
+        _categoryBox.Items.Clear();
+        _categoryBox.Enabled = false;
+        _adapted = null;
+        _previewBox.Clear();
         _connectionStatus.Text = "尚未连接 GitHub";
         _connectionStatus.ForeColor = SystemColors.ControlText;
         SetStatus("已清除本机保存的 Token。");
     }
 
-    private void OpenContentManager()
+    private async Task OpenContentManagerAsync()
     {
         if (!_connected || string.IsNullOrWhiteSpace(_tokenBox.Text))
         {
@@ -444,6 +513,7 @@ public sealed class MainForm : Form
         }
         using var manager = new ContentManagerForm(_tokenBox.Text.Trim());
         manager.ShowDialog(this);
+        await RefreshCategoriesAsync();
     }
 
     private void SetStatus(string message) => _statusLabel.Text = message;

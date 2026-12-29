@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "publisher/**"
+      - "publisher-tests/**"
       - ".github/workflows/build-publisher.yml"
   workflow_dispatch:
 
@@ -22,6 +23,9 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+
+      - name: Run publisher regression tests
+        run: dotnet run --project publisher-tests/PublisherRegression.csproj -c Release
 
       - name: Publish single-file Windows executable
         run: >
@@ -46,8 +50,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: publisher-v0.2.0
-          name: Yuan Jinxuan Publisher v0.2.0
+          tag_name: publisher-v0.2.1
+          name: Yuan Jinxuan Publisher v0.2.1
           body_path: publisher/RELEASE_NOTES.md
           files: publish/YuanJinxuanPublisher.exe
           overwrite_files: true

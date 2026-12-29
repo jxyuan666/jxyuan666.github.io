@@ -30,7 +30,7 @@ public sealed class ContentManagerForm : Form
         MinimumSize = new Size(950, 650);
         Font = new Font("Segoe UI", 9F);
         BuildUi();
-        Shown += async (_, _) => await RefreshData();
+        Shown += async (_, _) => await RunAction(RefreshData);
         FormClosed += (_, _) => manager.Dispose();
     }
 
@@ -65,6 +65,7 @@ public sealed class ContentManagerForm : Form
         noteActions.Controls.Add(Button("重命名笔记", async () => await RenameNote()));
         noteActions.Controls.Add(Button("删除笔记", async () => await DeleteNote()));
         noteActions.Controls.Add(Button("刷新", async () => await RefreshData()));
+        noteActions.Controls.Add(Button("全部笔记", () => { categories.ClearSelected(); FilterNotes(); return Task.CompletedTask; }));
         right.Controls.Add(noteActions, 0, 0);
 
         var moveRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
@@ -93,21 +94,27 @@ public sealed class ContentManagerForm : Form
         return group;
     }
 
-    private static Button Button(string text, Func<Task> action)
+    private Button Button(string text, Func<Task> action)
     {
         var button = new Button { Text = text, AutoSize = true, Height = 30, Margin = new Padding(2) };
-        button.Click += async (_, _) =>
-        {
-            button.Enabled = false;
-            try { await action(); }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "操作失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
-            finally { button.Enabled = true; }
-        };
+        button.Click += async (_, _) => await RunAction(action);
         return button;
     }
 
-    private async Task RefreshData()
+    private async Task RunAction(Func<Task> action)
     {
+        Enabled = false;
+        try { await action(); }
+        catch (Exception ex) { SetStatus("操作失败：" + ex.Message); MessageBox.Show(this, ex.Message, "操作失败", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        finally { Enabled = true; }
+    }
+
+    private async Task RefreshData() => await RefreshData(null);
+
+    private async Task RefreshData(string? preferredCategory)
+    {
+        var previous = preferredCategory ?? (categories.SelectedItem as ManagedCategory)?.Name;
+        var previousPath = selectedNote?.Path;
         SetStatus("正在从 GitHub 读取网站内容……");
         var data = await manager.Load();
         loadedCategories = data.categories;
@@ -116,9 +123,13 @@ public sealed class ContentManagerForm : Form
         foreach (var c in loadedCategories) categories.Items.Add(c);
         targetCategory.Items.Clear();
         foreach (var c in loadedCategories) targetCategory.Items.Add(c.Name);
-        if (targetCategory.Items.Count > 0 && targetCategory.SelectedIndex < 0) targetCategory.SelectedIndex = 0;
-        if (categories.Items.Count > 0 && categories.SelectedIndex < 0) categories.SelectedIndex = 0;
+        if (targetCategory.Items.Count > 0) targetCategory.SelectedIndex = 0;
+        var preferred = loadedCategories.FirstOrDefault(c => c.Name == previous);
+        if (preferred != null) categories.SelectedItem = preferred;
+        else if (categories.Items.Count > 0) categories.SelectedIndex = 0;
         FilterNotes();
+        var note = notes.Items.Cast<ManagedNote>().FirstOrDefault(n => n.Path == previousPath);
+        if (note != null) notes.SelectedItem = note;
         SetStatus($"已加载 {loadedCategories.Count} 个分类、{loadedNotes.Count} 篇笔记。所有变更会直接提交到 main 并触发网站部署。");
     }
 
@@ -146,7 +157,7 @@ public sealed class ContentManagerForm : Form
         var name = Ask("新增知识分类", "分类名称：");
         if (name == null) return;
         await manager.AddCategory(name);
-        await RefreshData();
+        await RefreshData(name);
     }
 
     private async Task RenameCategory()
@@ -156,7 +167,7 @@ public sealed class ContentManagerForm : Form
         if (name == null) return;
         if (MessageBox.Show($"将分类“{c.Name}”改名为“{name}”，该分类下笔记的分类元数据也会同步更新。继续？", "确认重命名", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         await manager.RenameCategory(c.Name, name);
-        await RefreshData();
+        await RefreshData(name);
     }
 
     private async Task DeleteCategory()
@@ -168,7 +179,7 @@ public sealed class ContentManagerForm : Form
         if (target == null) return;
         if (MessageBox.Show($"删除分类“{c.Name}”？其中 {c.Count} 篇笔记会移动到“{target}”，不会删除文章正文。", "确认删除分类", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         await manager.DeleteCategory(c.Name, target);
-        await RefreshData();
+        await RefreshData(target);
     }
 
     private async Task AddNote()
@@ -181,9 +192,8 @@ public sealed class ContentManagerForm : Form
         var date = DateTime.Today;
         var adapted = MarkdownAdapter.Build(dialog.FileName, titleValue, category.Name, date, "");
         if (adapted.Warnings.Count > 0) throw new Exception("图片路径检查失败：" + Environment.NewLine + string.Join(Environment.NewLine, adapted.Warnings));
-        var existing = new ManagedNote(titleValue, category.Name, date.ToString("yyyy-MM-dd"), adapted.Slug, "", adapted.Markdown);
-        await manager.AddNewNote(existing, adapted.Assets);
-        await RefreshData();
+        await manager.PublishNote(adapted);
+        await RefreshData(category.Name);
     }
 
     private async Task RenameNote()
@@ -210,7 +220,8 @@ public sealed class ContentManagerForm : Form
         if (targetCategory.SelectedItem is not string category) throw new Exception("请选择目标分类。");
         if (category == selectedNote.Category) return;
         await manager.MoveNote(selectedNote, category);
-        await RefreshData();
+        await RefreshData(category);
+        SetStatus("已移动到 " + category + "；正文和图片保持不变，网站正在部署。");
     }
 
     private async Task SaveMarkdown()

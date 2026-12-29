@@ -1,10 +1,10 @@
-# Yuan Jinxuan Publisher v0.2.0
+# Yuan Jinxuan Publisher v0.2.1
 
 Windows 11 x64 desktop application for publishing and managing the Hugo knowledge site.
 
 ## Publishing
 - Select a Typora Markdown file.
-- Detect/edit title, date, category and tags.
+- Detect/edit title, date, category and tags. Categories are loaded from the site configuration on connection, refreshed after content management, and checked again before publishing.
 - Generate Hugo front matter and preview.
 - Bundle local Markdown images.
 - Publish directly to the GitHub main branch.
@@ -18,7 +18,7 @@ Open **内容管理** after connecting GitHub.
 - Browse all notes by category.
 - Add notes from Typora Markdown.
 - Rename notes (updates the displayed title).
-- Move notes between categories.
+- Move notes between categories by changing only the YAML category, keeping their existing URLs, body and images intact.
 - Edit the Markdown source directly.
 - Replace note content from a Markdown file.
 - Delete notes and their associated page-bundle files after confirmation.

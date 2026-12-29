@@ -18,15 +18,17 @@ public sealed class GithubPublisher : IDisposable
     private const string ApiRoot = "https://api.github.com";
 
     private readonly HttpClient _client;
+    private readonly ContentManager _content;
 
     public GithubPublisher(string token)
     {
+        _content = new ContentManager(token);
         _client = new HttpClient
         {
             Timeout = TimeSpan.FromMinutes(3)
         };
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        _client.DefaultRequestHeaders.UserAgent.ParseAdd("YuanJinxuanPublisher/0.1.0");
+        _client.DefaultRequestHeaders.UserAgent.ParseAdd("YuanJinxuanPublisher/0.2.1");
         _client.DefaultRequestHeaders.Accept.Add(
             new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         _client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
@@ -56,105 +58,9 @@ public sealed class GithubPublisher : IDisposable
         return login;
     }
 
-    public async Task<string> PublishAsync(AdaptedNote note)
-    {
-        var categoryFolder = CategoryFolder(note.Category);
-        var slug = note.Slug;
+    public Task<string[]> LoadCategoryNamesAsync() => _content.LoadCategoryNames();
 
-        for (var suffix = 2; await FilePathExistsAsync($"content/notes/{categoryFolder}/{slug}/index.md"); suffix++)
-        {
-            slug = $"{note.Slug}-{suffix}";
-            if (suffix > 100)
-                throw new InvalidOperationException("无法为这篇笔记分配唯一目录名。");
-        }
-        note.Slug = slug;
-
-        using var reference = await SendJsonAsync(HttpMethod.Get, $"/repos/{Owner}/{Repository}/git/ref/heads/{Branch}");
-        var parentSha = reference.RootElement.GetProperty("object").GetProperty("sha").GetString()
-            ?? throw new InvalidOperationException("无法读取 main 分支的最新提交。");
-
-        using var parentCommit = await SendJsonAsync(HttpMethod.Get, $"/repos/{Owner}/{Repository}/git/commits/{parentSha}");
-        var baseTreeSha = parentCommit.RootElement.GetProperty("tree").GetProperty("sha").GetString()
-            ?? throw new InvalidOperationException("无法读取仓库 Git tree。");
-
-        var entries = new List<object>();
-        var notePath = $"content/notes/{categoryFolder}/{slug}/index.md";
-        var noteBlob = await CreateBlobAsync(Encoding.UTF8.GetBytes(note.Markdown));
-        entries.Add(new { path = notePath, mode = "100644", type = "blob", sha = noteBlob });
-
-        foreach (var asset in note.Assets)
-        {
-            var assetBlob = await CreateBlobAsync(asset.Bytes);
-            entries.Add(new
-            {
-                path = $"content/notes/{categoryFolder}/{slug}/images/{asset.Name}",
-                mode = "100644",
-                type = "blob",
-                sha = assetBlob
-            });
-        }
-
-        using var tree = await SendJsonAsync(
-            HttpMethod.Post,
-            $"/repos/{Owner}/{Repository}/git/trees",
-            new { base_tree = baseTreeSha, tree = entries });
-
-        var newTreeSha = tree.RootElement.GetProperty("sha").GetString()
-            ?? throw new InvalidOperationException("GitHub 没有返回新 tree 的 SHA。");
-
-        using var commit = await SendJsonAsync(
-            HttpMethod.Post,
-            $"/repos/{Owner}/{Repository}/git/commits",
-            new
-            {
-                message = $"Publish note: {note.Title}",
-                tree = newTreeSha,
-                parents = new[] { parentSha }
-            });
-
-        var newCommitSha = commit.RootElement.GetProperty("sha").GetString()
-            ?? throw new InvalidOperationException("GitHub 没有返回新 commit 的 SHA。");
-
-        using var updatedRef = await SendJsonAsync(
-            HttpMethod.Patch,
-            $"/repos/{Owner}/{Repository}/git/refs/heads/{Branch}",
-            new { sha = newCommitSha, force = false });
-
-        return $"https://jxyuan666.github.io/notes/{Uri.EscapeDataString(slug)}/";
-    }
-
-    private async Task<string> CreateBlobAsync(byte[] bytes)
-    {
-        using var blob = await SendJsonAsync(
-            HttpMethod.Post,
-            $"/repos/{Owner}/{Repository}/git/blobs",
-            new
-            {
-                content = Convert.ToBase64String(bytes),
-                encoding = "base64"
-            });
-
-        return blob.RootElement.GetProperty("sha").GetString()
-            ?? throw new InvalidOperationException("GitHub 没有返回文件 Blob SHA。");
-    }
-
-    private async Task<bool> FilePathExistsAsync(string path)
-    {
-        var escaped = string.Join("/", path.Split('/').Select(Uri.EscapeDataString));
-        using var request = new HttpRequestMessage(
-            HttpMethod.Get,
-            $"{ApiRoot}/repos/{Owner}/{Repository}/contents/{escaped}?ref={Branch}");
-
-        using var response = await _client.SendAsync(request);
-        if (response.StatusCode == HttpStatusCode.NotFound)
-            return false;
-
-        var responseText = await response.Content.ReadAsStringAsync();
-        if (!response.IsSuccessStatusCode)
-            throw new InvalidOperationException($"检查文章路径失败：{(int)response.StatusCode} {responseText}");
-
-        return true;
-    }
+    public Task<string> PublishAsync(AdaptedNote note) => _content.PublishNote(note);
 
     private async Task<JsonDocument> SendJsonAsync(HttpMethod method, string path, object? body = null)
     {
@@ -189,15 +95,9 @@ public sealed class GithubPublisher : IDisposable
         return JsonDocument.Parse(string.IsNullOrWhiteSpace(responseText) ? "{}" : responseText);
     }
 
-    private static string CategoryFolder(string category) => category switch
+    public void Dispose()
     {
-        "VASP" => "vasp",
-        "Python" => "python",
-        "Linux" => "linux",
-        "Physics" => "physics",
-        "Mathematics" => "mathematics",
-        _ => throw new InvalidOperationException("未知知识分类。")
-    };
-
-    public void Dispose() => _client.Dispose();
+        _content.Dispose();
+        _client.Dispose();
+    }
 }

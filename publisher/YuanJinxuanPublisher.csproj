@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>YuanJinxuanPublisher</AssemblyName>
     <RootNamespace>YuanJinxuanPublisher</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <Authors>Yuan Jinxuan</Authors>
     <Description>Local Markdown publisher and content manager for Yuan Jinxuan's Hugo knowledge site.</Description>
   </PropertyGroup>

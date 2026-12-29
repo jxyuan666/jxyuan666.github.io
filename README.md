@@ -6,15 +6,7 @@ A minimal, typography-first personal knowledge site built with Hugo and hosted o
 
 ## Knowledge areas
 
-The homepage is organized into five fixed knowledge areas:
-
-- **VASP** — first-principles calculations, structure relaxation, DOS/PDOS, Bader charge analysis.
-- **Python** — research programming, data processing, automation and visualization.
-- **Linux** — shell, servers, command-line tools and HPC workflows.
-- **Physics** — physical theory, condensed matter and electronic structure.
-- **Mathematics** — mathematical foundations and numerical methods.
-
-Use one of these exact category names when publishing. The publisher creates the matching Hugo category metadata automatically.
+The homepage uses the categories configured in `hugo.toml` (`params.categories`). Use the publisher's content manager to add, rename or delete categories. The publishing form loads the current list from GitHub and automatically updates it after content management.
 
 ## Publish notes with the Windows app
 
@@ -24,9 +16,9 @@ The recommended workflow is **Typora + Yuan Jinxuan Publisher**. You do not need
 
 Download the Windows 11 x64 executable from the Releases page:
 
-https://github.com/jxyuan666/jxyuan666.github.io/releases/tag/publisher-v0.1.0
+https://github.com/jxyuan666/jxyuan666.github.io/releases/tag/publisher-v0.2.1
 
-The first build is marked as a prerelease while the publisher is being tested.
+The publisher builds are marked as prereleases while the publisher is being tested.
 
 ### 2. Create a restricted GitHub Token (first use only)
 
@@ -58,7 +50,7 @@ For images, keep local image files beside the Markdown file or in a subfolder an
 1. Open Yuan Jinxuan Publisher.
 2. Click **选择 .md** and select your Typora note.
 3. Check or edit the title.
-4. Choose one of the five knowledge areas.
+4. Choose a category from the current site configuration.
 5. The date defaults to today; change it if needed.
 6. Add optional comma-separated tags.
 7. Click **适配主题 / 生成预览**.
@@ -87,7 +79,7 @@ The app creates a Hugo page bundle:
             images/
               structure.png
 
-The five category folders are vasp, python, linux, physics and mathematics. Each note contains generated title, date, category, optional tags and draft metadata.
+New notes are stored in a folder derived from the chosen category. The homepage groups articles by their category metadata, not by the physical folder. Moving an existing article changes its category metadata while preserving its URL, body and images. Each note contains title, date, category, optional tags and draft metadata.
 
 ## Local development
 
