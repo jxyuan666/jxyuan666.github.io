@@ -2,7 +2,7 @@
 title: "功函数复现-1207"
 date: 2026-12-07
 categories:
-  - "VASP"
+  - "Project"
 draft: false
 ---
 
