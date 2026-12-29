@@ -1,5 +1,5 @@
 ---
-title: "\u5DEE\u5206\u7535\u8377\u5BC6\u5EA6\u8BA1\u7B97"
+title: "差分电荷密度"
 date: 2026-12-05
 categories:
   - "VASP"
