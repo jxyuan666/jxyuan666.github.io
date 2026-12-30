@@ -288,6 +288,8 @@ Softmax
 
 **设计缺陷在于，获得了这么丰富的32维Embedding，确使用欧氏距离判断分割**
 
+**模型的训练损失函数只有Loss_pull，Loss_push，Loss_phase**
+
 ***
 
 # 基线模型改进
@@ -397,10 +399,7 @@ PBI2里面选择两个anchor，分别重建两次，要求两次一样，使用�
 
 保障PBI2只关注大块轮廓，忽略内部的纹理
 
-> E1的损失pull+push+phase+membership+consistent
->
-> E0损失pull+push+phase
->
+> E1的损失Loss_pull，Loss_push，Loss_phase，Loss_membership(dice+bce的anchor实例轮廓)，Loss_consistence（PBI2一致性损失）
 > 使用动态卷积作为监督，但是最终推理出掩码仍旧使用Mutex
 
 ​     
